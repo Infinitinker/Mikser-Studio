@@ -22,11 +22,25 @@ dev = [
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["ALL"]
+ignore = [
+    "D203",    # Conflicts with D211: no blank line before a class's docstring.
+    "D213",    # Conflicts with D212: a multi-line docstring's summary starts on its first line.
+    "COM812",  # Conflicts with the formatter, which decides trailing commas.
+    "CPY001",  # The copyright notice is in LICENSE; files carry no per-file header.
+    "D401",    # Docstrings say what a function gives, often as a noun phrase, not as an order.
+    "T201",    # The tools are command-line programs: print is their output.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",  # pytest checks with assert.
+]
 
 [tool.mypy]
 strict = true
-files = ["tools"]
+files = ["tools", "tests"]
 
 [tool.pytest.ini_options]
-testpaths = ["tools"]
+testpaths = ["tests"]
+filterwarnings = ["error"]

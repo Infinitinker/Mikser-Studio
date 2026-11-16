@@ -28,7 +28,7 @@ and `docs/architecture.md`, with how the code is organized. This guide links the
 2. Run the checks before you push.
 3. Add no dependency without checking its license first: everything Mikser Studio ships with must
    be compatible with GPL-3.0-or-later.
-4. Put tests beside the code they test.
+4. Put tests in `tests/`, mirroring the folders of the code they test.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 

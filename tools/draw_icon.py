@@ -1,4 +1,4 @@
-"""Draws Mikser Studio's icon: docs/images/icon.png, the README's copy at 256 px.
+r"""Draws Mikser Studio's icon: docs/images/icon.png, the README's copy at 256 px.
 
 A close-up of a mixing console's fader bank: a dark panel in a slight three-quarter view, with
 upright sides, four long fader slots under a row of short round knobs, and the faders' caps at
@@ -12,7 +12,7 @@ instead: three bold faders with light slots and big caps on a panel with a light
 
 Run it from the repository root:
 
-    .venv\\Scripts\\python tools\\draw_icon.py [--preview FILE]
+    .venv\Scripts\python tools\draw_icon.py [--preview FILE]
 
 --preview also writes a sheet of the sizes on a light and a dark background to FILE, to check a
 change to the drawing; the sheet is never committed.
@@ -73,6 +73,11 @@ AMBER = (255, 180, 0)
 SKY = (46, 164, 240)
 ACCENTS = (CORAL, AMBER, SKY)
 """The colors of the current icon, and the only bright ones besides the rim light."""
+
+INNER = 0.3
+"""Where the badge turns from the hot spot's light to violet, as a share of the glow's radius."""
+OUTER = 0.6
+"""Where the badge turns from violet to its deep edge."""
 
 LIGHT_BG = (236, 236, 238, 255)
 DARK_BG = (30, 30, 32, 255)
@@ -156,12 +161,12 @@ def badge() -> Image.Image:
     for step in range(steps, 0, -1):
         t = step / steps
         r = int(RADIUS * 1.3 * t)
-        if t < 0.3:
-            color = mix(HOT, LIGHT, t / 0.3)
-        elif t < 0.6:
-            color = mix(LIGHT, MID, (t - 0.3) / 0.3)
+        if t < INNER:
+            color = mix(HOT, LIGHT, t / INNER)
+        elif t < OUTER:
+            color = mix(LIGHT, MID, (t - INNER) / (OUTER - INNER))
         else:
-            color = mix(MID, DEEP, ((t - 0.6) / 0.4) ** 2)
+            color = mix(MID, DEEP, ((t - OUTER) / (1 - OUTER)) ** 2)
         draw.ellipse((hot[0] - r, hot[1] - r, hot[0] + r, hot[1] + r), fill=(*color, 255))
     return image.filter(ImageFilter.GaussianBlur(6))
 
@@ -257,8 +262,9 @@ def cap(at: PointAt, panel: Panel, cx: float, cy: float, color: tuple[int, int, 
     return layers
 
 
-def knob(at: PointAt, panel: Panel, cx: float, cy: float, r: float, angle: float) -> list[Image.Image]:
-    """A short round knob standing out of the face at (cx, cy), turned to angle (radians from straight up)."""
+def knob(at: PointAt, panel: Panel, center: Point, r: float, angle: float) -> list[Image.Image]:
+    """A short round knob standing out of the face at center, turned to angle (radians from straight up)."""
+    cx, cy = center
     out = (-panel.depth[0] * KNOB_HEIGHT, -panel.depth[1] * KNOB_HEIGHT)
     base = [at(cx + r * c, cy + r * s) for c, s in circle(48)]
     top = shifted(base, out)
@@ -304,7 +310,7 @@ def fader_bank(panel: Panel) -> list[Image.Image]:
                 length = 24 if step in (0, TICKS - 1) else 14
                 tick = quad(at, cx + sw / 2 + 10, ty - 3, cx + sw / 2 + 10 + length, ty + 3)
                 layers.append(fill(tick, TICK))
-            layers.extend(knob(at, panel, cx, panel.height * 0.12, channel * 0.25, -0.7 + 0.45 * index))
+            layers.extend(knob(at, panel, (cx, panel.height * 0.12), channel * 0.25, -0.7 + 0.45 * index))
         if panel.simple:
             layers.append(fill(quad(at, cx - sw / 2, y0, cx + sw / 2, y1), SMALL_SLOT))
         else:
@@ -334,7 +340,7 @@ def line(points: Sequence[Point], width: int, color: Color) -> Image.Image:
     return image
 
 
-def icon(simple: bool) -> Image.Image:
+def icon(*, simple: bool) -> Image.Image:
     """The whole round icon at 1024 px."""
     image = badge()
     for part in fader_bank(SIMPLE if simple else DETAILED):
@@ -349,7 +355,8 @@ def icon(simple: bool) -> Image.Image:
     image = Image.alpha_composite(image, ring)
     mask = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mask).ellipse(
-        (CENTER[0] - RADIUS, CENTER[1] - RADIUS, CENTER[0] + RADIUS, CENTER[1] + RADIUS), fill=255
+        (CENTER[0] - RADIUS, CENTER[1] - RADIUS, CENTER[0] + RADIUS, CENTER[1] + RADIUS),
+        fill=255,
     )
     image.putalpha(ImageChops.multiply(image.getchannel("A"), mask))
     return image
@@ -372,6 +379,7 @@ def preview(detailed: Image.Image, simple: Image.Image) -> Image.Image:
 
 
 def main() -> None:
+    """Draw the README's icon, and the preview sheet if asked for."""
     parser = argparse.ArgumentParser(description="Draws Mikser Studio's icon into docs/images/icon.png.")
     parser.add_argument("--preview", type=Path, metavar="FILE", help="also write a sheet of the sizes to FILE")
     args = parser.parse_args()
