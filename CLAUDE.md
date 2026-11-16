@@ -1,6 +1,6 @@
 # Mikser Studio
 
-A multimedia studio that the user shares with AI agents. Video comes first; sound and music editing grow to the level of a music studio such as LMMS. It works offline first: the connectors to AI services are optional. C++23 on Qt 6 and MLT, with Lua plugins, for Windows and Linux. There is no app code yet: the first version imports, cuts and exports video, with its sound, and an agent can do all of it through the local API.
+A multimedia studio that the user shares with AI agents. Video comes first; sound and music editing grow to the level of a music studio such as LMMS. It works offline first: the connectors to AI services are optional. C++23 on Qt 6 and MLT, with Lua plugins, for Windows and Linux. There is no app code yet: the first version imports, cuts and renders video, with its sound, and an agent can do all of it through the local API.
 
 `README.md` is for users and `CONTRIBUTING.md` for contributors. Developer documentation is in `docs/`: `stack.md` (what Mikser Studio is built with, and why: the owner's decisions), `architecture.md` (the design, the code map, how the folders are organized, the include directions and the project file's room for later parts), `terms.md` and `interface-texts.md`, all written before any code, and `development.md` (setup on each system, running from source, every check, the end-to-end tests and the branches), which comes with the app's first code. `architecture.md` describes the code as it is, never a log of what changed. Keep them current when the code changes.
 
@@ -31,7 +31,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 - Commits follow Conventional Commits. The types `build`, `ci` and `docs` take no scope; the others name the part they change, from the list below, and leave the scope out when the change spans more than one part.
 <!-- shared-end -->
 
-- Commit scopes: `core`, `project`, `api`, `mcp`, `engine`, `audio`, `export`, `plugins`, `connectors`, `ui`, `release`.
+- Commit scopes: `core`, `platform`, `project`, `engine`, `audio`, `render`, `api`, `mcp`, `ui`, `app`, `plugins`, `connectors`, `tools`, `release`.
 
 ## Open source
 
@@ -45,7 +45,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 ## How decisions are made
 
 - `docs/stack.md` holds the owner's decisions, each with one reason, made before the code it governs. A new dependency, a new language, a change to a part, code adapted from another project, removing a module or renaming anything stored (project-file keys, command names, settings) is decided the same way, by the owner, before any code depends on it. Never decide such a question and build on it in the same change.
-- What `docs/stack.md` lists under "Not used, and why" stays out: among them KDDockWidgets, sol2, QML panels from plugins, `melt` as the renderer, MLT's and Qt Multimedia's audio output, and GPU effects, a GPU compositor or monitor and hardware decoding before a measurement asks for them. Bringing one back is a change to `docs/stack.md`, decided first.
+- What `docs/stack.md` lists under "Not used, and why" stays out: among them KDDockWidgets, sol2, QML panels from plugins, `melt` as the render process, MLT's and Qt Multimedia's audio output, and GPU effects, a GPU compositor or monitor and hardware decoding before a measurement asks for them. Bringing one back is a change to `docs/stack.md`, decided first.
 - The design of a part is written in `docs/architecture.md`, in a change of its own that the owner has approved, before its code.
 - Work moves in small steps: each is a branch from `dev` and a pull request to it, green in CI and reviewed before the next step builds on it. A branch that others build on is never rewritten.
 - Depth before breadth: the first version works end to end, through the interface and through the local API, with an end-to-end test that drives it through the API, before the plugin host, connectors or audio plugins are started. Their room in the project file and the core's interfaces comes first, as Modularity says.
@@ -67,11 +67,11 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 
 ### Modularity
 
-- The core is a library that links only Qt Core and runs without a window: commands with JSON Schema, events with sequence numbers, jobs, undo and the project file. Tests, the API, headless runs and the render process use it as it is.
+- The core is two libraries that link only Qt Core and jsoncons (for JSON Schema) and run without a window: `core`, for commands with JSON Schema, events with sequence numbers, jobs and agreement, and `project`, for the project model, undo and the project file. Tests, the API, headless runs and the render process use them as they are.
 - Everything the user or an agent does is a command, so the interface, the local API, MCP and plugins work alike. The local API is HTTP on Qt HttpServer, on loopback only, with a session token. MCP is a mode of the same program, `mikser-studio --mcp`, over stdio: it passes commands to the running app and starts the app if none is running. MCP stays a layer over the API: a change in MCP never touches the core.
 - The editor's own features are C++ modules; Lua 5.4, through its plain C API, is for plugins and connectors. A plugin runs on a thread of its own, in a sandbox with no `io`, `os`, `package`, `debug` or bytecode loading, and only the permissions its manifest declares. It reaches the app only through commands, events and jobs, and values cross as copies. The API that plugins call is described with LuaLS annotations. A connector or a plugin is added without changing the core or the interface, and without a new build of the app.
 - MLT is used only inside the media engine module, and decodes the clips' audio. All sound plays through the app's own audio engine, on a real-time thread, through PortAudio, from the first version. CLAP, LV2 and the app's own instruments and effects run in the app's process; VST3 plugins run in a separate host process.
-- Effects and transitions are MLT services that the timeline attaches, so they reach the export. Export is a separate render process: the app itself, started headless, renders a saved snapshot of the project, refuses missing media and replaces the output file in one step. Renders can queue.
+- Effects and transitions are MLT services that the timeline attaches, so they reach the rendered file. Rendering into a media file runs in a separate render process: the app itself, started headless, renders a saved snapshot of the project, refuses missing media and replaces the output file in one step. Renders can queue.
 - Modules include one another only in the directions `docs/architecture.md` writes down. A check, which comes with the app's first code, enforces them; a new folder fails it until its directions are written down.
 - Open standards and later parts get their room in the project file and the core's interfaces from the start, and their code when their work starts: OpenTimelineIO first. Adding one fills its room and never reshapes the foundation.
 
