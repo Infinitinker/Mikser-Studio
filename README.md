@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A multimedia studio you share with AI agents.</b><br>
-  Create and edit video, sound, images and more, with the AI tools you choose, local or online.
+  Create and edit video, sound, images and more, with the AI services you choose, local or online.
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 Mikser Studio starts over in this repository, and it has no code here yet: everything below is planned. It is to be a video editor with an AI pipeline that you share with AI agents:
 
 - **Commands for you and for agents** (planned): the interface, a local API and AI agents, through MCP, all run the same commands, so an agent can do whatever you can do in the editor.
-- **Connectors to the AI tools you run** (planned): a connector lets Mikser Studio use an AI tool or service, on your computer or online. Connectors speak shared, open APIs, such as the OpenAI-compatible one many tools speak, so one connector serves every tool that speaks its API.
+- **Connectors to the AI services you run** (planned): a connector lets Mikser Studio use an AI service, on your computer or online. Connectors speak shared, open APIs, such as the OpenAI-compatible one many AI services speak, so one connector serves every AI service that speaks its API.
 - **Open standards** (planned): Mikser Studio reads and writes open formats and speaks open protocols, rather than rebuilding other programs' features one by one.
 
 The first version is to import, cut and export video, and an agent will be able to do all of it through the API.

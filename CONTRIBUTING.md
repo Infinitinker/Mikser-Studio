@@ -4,18 +4,18 @@
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes, not in an issue.
   <!-- shared-end -->
 - **Found a bug?** Open an issue with the bug report form, with the steps that lead to it.
-- **Want Mikser Studio to work with another AI tool or service?** Ask for a connector with the
+- **Want Mikser Studio to work with another AI service?** Ask for a connector with the
   connector request form.
 
 Everything in the project is written in English, with American spelling (color, canceled, license).
 
 ## Contributing a connector
 
-A connector lets Mikser Studio use another AI tool or service, on your computer or online. To ask
-for one, open an issue with the connector request form, and say which API the tool speaks, with a
-link to its docs. A shared, open API, such as the OpenAI-compatible one many tools speak, is
-preferred over a tool's own: one connector then serves every tool that speaks it. How to write a
-connector comes with the first code.
+A connector lets Mikser Studio use another AI service, on your computer or online. To ask for one,
+open an issue with the connector request form, and say which API the AI service speaks, with a link
+to its docs. A shared, open API, such as the OpenAI-compatible one many AI services speak, is
+preferred over an AI service's own: one connector then serves every AI service that speaks it. How
+to write a connector comes with the first code.
 
 ## Code
 
