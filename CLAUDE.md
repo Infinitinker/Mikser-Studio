@@ -70,19 +70,19 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 - The core is two libraries that link only Qt Core and jsoncons (for JSON Schema) and run without a window: `core`, for commands with JSON Schema, events with sequence numbers, jobs and agreement, and `project`, for the project model, undo and the project file. Tests, the API, headless runs and the render process use them as they are.
 - Everything the user or an agent does is a command, so the interface, the local API, MCP and plugins work alike. The local API is HTTP on Qt HttpServer, on loopback only, with a session token. MCP is a mode of the same program, `mikser-studio --mcp`, over stdio: it passes commands to the running app and starts the app if none is running. MCP stays a layer over the API: a change in MCP never touches the core.
 - The editor's own features are C++ modules; Lua 5.4, through its plain C API, is for plugins and connectors. A plugin runs on a thread of its own, in a sandbox with no `io`, `os`, `package`, `debug` or bytecode loading, and only the permissions its manifest declares. It reaches the app only through commands, events and jobs, and values cross as copies. The API that plugins call is described with LuaLS annotations. A connector or a plugin is added without changing the core or the interface, and without a new build of the app.
-- MLT is used only inside the media engine module, and decodes the clips' audio. All sound plays through the app's own audio engine, on a real-time thread, through PortAudio, from the first version. CLAP, LV2 and the app's own instruments and effects run in the app's process; VST3 plugins run in a separate host process.
-- Effects and transitions are MLT services that the timeline attaches, so they reach the rendered file. Rendering into a media file runs in a separate render process: the app itself, started headless, renders a saved snapshot of the project, refuses missing media and replaces the output file in one step. Renders can queue.
+- MLT is used only inside the media engine module, and decodes the clips' audio. All sound plays through the app's own audio engine, on a real-time audio thread, through PortAudio, from the first version. CLAP, LV2 and the app's own instruments and effects run in the app's process; VST3 plugins run in a separate host process.
+- Video effects and transitions are MLT services that the media engine attaches, so they reach the rendered file; audio effects run in the audio engine. Rendering into a media file runs in a separate render process, the same program started with `--render`, which renders a saved snapshot of the project; the app refuses missing media and replaces the output file in one step. Renders can queue.
 - Modules include one another only in the directions `docs/architecture.md` writes down. A check, which comes with the app's first code, enforces them; a new folder fails it until its directions are written down.
 - Open standards and later parts get their room in the project file and the core's interfaces from the start, and their code when their work starts: OpenTimelineIO first. Adding one fills its room and never reshapes the foundation.
 
 ### Working with agents
 
 - The user and agents work on the same project at once. The running app, with a window or headless, is the only process that edits a project, and holds a lock on it. Every command, from the user or an agent, runs through its one queue into one undo history, with an agent's steps labeled, and each side gets an event for every change.
-- An agent's command names the revision it saw; the app refuses it if what it touches has changed since. The app itself enforces the user's agreement to destructive commands, for every caller that is not the user.
+- An agent's command names the revision it saw; the app refuses it if what it touches has changed since. The app itself enforces the user's agreement to destructive calls, for every caller that is not the user.
 
 ### AI services
 
-- Mikser Studio runs no AI models itself and ships none. It connects to the AI tools the user runs, local first, through connectors: one per shared, open API (`docs/stack.md` lists them), in Lua on network job kinds in C++. Callers ask for a capability (chat, transcription, images), not a connector.
+- Mikser Studio runs no AI models itself and ships none. It connects to the AI services the user runs, local first, through connectors: one per shared, open API (`docs/stack.md` lists them), in Lua on network job kinds in C++. Callers ask for a capability (chat, transcription, images), not a connector.
 - Keys for AI services live in the system's keychain, through QtKeychain; an environment variable, such as `OPENAI_API_KEY`, overrides it, and where no keychain exists, keys come from environment variables only. A key is never written to a file.
 
 ### Portability
@@ -93,7 +93,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 ### Ease of use
 
 - A new user gets from download to a first cut without reading docs, editing files or using a terminal, through sensible defaults.
-- The interface stays simple and accessible. The window, menus, dialogs and docking are Qt Widgets; the timeline and the forms drawn from schemas are Qt Quick; one theme serves both. Docking is Qt's own `QDockWidget`, behind an interface of the app's own: every panel can be moved, docked and undocked, and layouts are saved as workspaces. The monitor is the simplest surface that plays without tearing, drawn inside the window. The window is built hidden and shown once; before the interface is built on it, a one-day spike on a real screen confirms there is no blink.
+- The interface stays simple and accessible. The window, menus, dialogs and docking are Qt Widgets; the timeline and the forms drawn from schemas are Qt Quick; one theme serves both. Docking is Qt's own `QDockWidget`, behind an interface of the app's own: every panel can be moved, docked and undocked, and the window's arrangement is saved as a workspace. The monitor is the simplest surface that plays without tearing, drawn inside the window. The window is built hidden and shown once; before the interface is built on it, a one-day spike on a real screen confirms there is no blink.
 - Writing a connector or a plugin is documented for non-programmers, with the feature, not after.
 
 ## Tooling
