@@ -52,12 +52,10 @@ def tree(root: Path, files: dict[str, str], tables: str = TABLES) -> Path:
 
 
 def found(root: Path) -> list[str]:
-    """The problems as the check prints them."""
     return [str(problem) for problem in check_includes.problems(root)]
 
 
 def test_the_real_tree_follows_the_directions() -> None:
-    """The repository itself passes."""
     assert found(check_includes.REPOSITORY) == []
 
 

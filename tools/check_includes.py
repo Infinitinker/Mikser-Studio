@@ -300,7 +300,6 @@ def _file_problems(root: Path, tables: Tables, path: PurePosixPath, place: Owner
 
 
 def main() -> None:
-    """Checks the repository and prints what it finds."""
     try:
         found = problems(REPOSITORY)
     except TablesError as error:

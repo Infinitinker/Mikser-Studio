@@ -172,7 +172,6 @@ def badge() -> Image.Image:
 
 
 def mask_of(points: Sequence[Point]) -> Image.Image:
-    """A polygon as a mask."""
     mask = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mask).polygon([(round(x), round(y)) for x, y in points], fill=255)
     return mask
@@ -208,7 +207,6 @@ def fill(points: Sequence[Point], color: Color) -> Image.Image:
 
 
 def shifted(points: Sequence[Point], by: Point) -> list[Point]:
-    """The points moved by the given offset."""
     return [(x + by[0], y + by[1]) for x, y in points]
 
 

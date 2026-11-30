@@ -32,12 +32,10 @@ def repository(root: Path, files: dict[str, str | bytes]) -> Path:
 
 
 def found(root: Path) -> list[str]:
-    """The problems as the check prints them."""
     return [str(problem) for problem in check_spelling.problems(root)]
 
 
 def test_the_real_tree_uses_american_spelling() -> None:
-    """The repository itself passes."""
     assert found(check_spelling.REPOSITORY) == []
 
 

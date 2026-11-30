@@ -21,14 +21,12 @@ def test_drawing_is_a_round_badge(*, simple: bool) -> None:
 
 
 def alpha(image: Image.Image, point: tuple[int, int]) -> int:
-    """The alpha of one pixel of an RGBA image."""
     pixel = image.getpixel(point)
     assert isinstance(pixel, tuple)
     return int(pixel[3])
 
 
 def test_committed_icon_is_256_rgba() -> None:
-    """The README's icon in the repository is 256 px RGBA."""
     with Image.open(draw_icon.README_ICON) as image:
         assert image.size == (256, 256)
         assert image.mode == "RGBA"

@@ -27,7 +27,6 @@ def msys2(root: Path, packages: dict[str, list[str]], version: str = "1.0-1") ->
 
 
 def listing(*names: str, version: str = "1.0-1") -> str:
-    """A list file of the packages, with its header comment."""
     return "# The list.\n#\n" + "".join(f"{PREFIX}{name} {version}\n" for name in names)
 
 

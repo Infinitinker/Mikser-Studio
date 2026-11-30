@@ -306,7 +306,6 @@ def problems(
 
 
 def main() -> None:
-    """Checks the installed list and prints what it finds."""
     msys2_root = Path(os.environ.get("MSYS2_ROOT") or DEFAULT_ROOT)
     found, checked = problems((REPOSITORY / LIST).read_text(encoding="utf-8"), msys2_root)
     if found:

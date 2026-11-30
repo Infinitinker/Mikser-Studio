@@ -33,6 +33,12 @@ ignore = [
     "D213",    # D213: conflicts with D212, a multi-line docstring's summary starts on its first line.
     "COM812",  # COM812: conflicts with the formatter, which decides trailing commas.
     "CPY001",  # CPY001: the copyright notice is in LICENSE; files carry no per-file header.
+    "D101",    # D101: a doc comment that only restates a class's name is left out.
+    "D102",    # D102: a doc comment that only restates a method's name is left out.
+    "D103",    # D103: a doc comment that only restates a function's name is left out.
+    "D105",    # D105: a doc comment that only restates a magic method's name is left out.
+    "D106",    # D106: a doc comment that only restates a nested class's name is left out.
+    "D107",    # D107: a doc comment that only restates __init__'s name is left out.
     "D401",    # D401: docstrings say what a function gives, often as a noun phrase, not as an order.
     "T201",    # T201: the tools are command-line programs, so print is their output.
 ]

@@ -168,7 +168,6 @@ def _quoted_anywhere(line: str, word: str) -> bool:
 
 
 def line_problems(line: str) -> list[str]:
-    """What is wrong with the spelling of one line."""
     for name in THIRD_PARTY:
         line = line.replace(name, " " * len(name))
     found = []
@@ -200,7 +199,6 @@ def problems(root: Path) -> list[Problem]:
 
 
 def main() -> None:
-    """Checks the repository and prints what it finds."""
     found = problems(REPOSITORY)
     if found:
         print("\n".join(str(problem) for problem in found))

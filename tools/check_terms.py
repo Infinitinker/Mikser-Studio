@@ -123,7 +123,6 @@ def line_problems(words: dict[str, str], line: str) -> list[str]:
 
 
 def problems(root: Path) -> list[Problem]:
-    """Every refused word in the repository at root."""
     words = refused_words((root / TERMS).read_text(encoding="utf-8"))
     found = []
     for path in tracked_files(root):
@@ -139,7 +138,6 @@ def problems(root: Path) -> list[Problem]:
 
 
 def main() -> None:
-    """Checks the repository and prints what it finds."""
     try:
         found = problems(REPOSITORY)
     except TermsError as error:

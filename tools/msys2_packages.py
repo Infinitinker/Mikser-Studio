@@ -66,8 +66,6 @@ class Package:
 
 @dataclass(frozen=True)
 class Listed:
-    """A line of the list."""
-
     name: str
     version: str
     root: bool = False
@@ -281,12 +279,10 @@ def write(path: Path, msys2_root: Path, add: Sequence[str] = (), remove: Sequenc
 
 
 def file_name(item: Listed) -> str:
-    """The package file's name in MSYS2's repository."""
     return f"{item.name}-{item.version}-any.pkg.tar.zst"
 
 
 def urls(listed: Iterable[Listed]) -> list[str]:
-    """The repository URL of each listed package's file."""
     return [f"{REPOSITORY}/{file_name(item)}" for item in listed]
 
 
@@ -328,7 +324,6 @@ def msys2_root() -> Path:
 
 
 def main(arguments: Sequence[str] | None = None) -> None:
-    """Runs the subcommand the command line names."""
     parser = argparse.ArgumentParser(description="Keeps tools/msys2-packages.txt, MSYS2's pinned UCRT64 packages.")
     subcommands = parser.add_subparsers(dest="command", required=True)
     write_parser = subcommands.add_parser("write", help="recompute the list from the installed packages")

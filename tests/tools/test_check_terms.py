@@ -42,12 +42,10 @@ def repository(root: Path, files: dict[str, str], terms: str = TERMS) -> Path:
 
 
 def found(root: Path) -> list[str]:
-    """The problems as the check prints them."""
     return [str(problem) for problem in check_terms.problems(root)]
 
 
 def test_the_real_tree_uses_no_refused_word() -> None:
-    """The repository itself passes."""
     assert found(check_terms.REPOSITORY) == []
 
 
