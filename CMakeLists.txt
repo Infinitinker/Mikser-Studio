@@ -34,3 +34,4 @@ include(Catch)
 enable_testing()
 
 add_subdirectory(src/core)
+add_subdirectory(src/platform)

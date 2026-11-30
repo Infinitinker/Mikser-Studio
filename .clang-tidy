@@ -34,6 +34,8 @@ WarningsAsErrors: '*'
 HeaderFilterRegex: '.*[/\\](src|tests)[/\\].*'
 
 CheckOptions:
+  # MultiByteToWideChar is given the text's length with its data, so the text needs no terminating null.
+  bugprone-suspicious-stringview-data-usage.AllowedCallees: '::MultiByteToWideChar'
   # Plain structs, with every member public, are data, whatever functions they have.
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
