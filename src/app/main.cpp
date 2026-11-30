@@ -61,7 +61,7 @@ int main(int argc, char** argv)
         return 0;
     }
 
-    const auto instance = core::chooseInstance(core::releaseBuild, instanceVariable());
+    const auto instance = core::chooseInstance(core::thisBuild, instanceVariable());
     if (!instance) {
         platform::reportStartError(QStringLiteral("%1\n").arg(instance.error()).toUtf8().toStdString());
         return startError;

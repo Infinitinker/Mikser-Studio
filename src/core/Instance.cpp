@@ -3,11 +3,11 @@
 
 namespace mikserstudio::core {
 
-const bool releaseBuild = MIKSERSTUDIO_INSTALLED_APP == 1;
+const Build thisBuild = MIKSERSTUDIO_INSTALLED_APP == 1 ? Build::Release : Build::FromSource;
 
-std::expected<Instance, QString> chooseInstance(bool isReleaseBuild, const std::optional<QString>& instanceVariable)
+std::expected<Instance, QString> chooseInstance(Build build, const std::optional<QString>& instanceVariable)
 {
-    if (isReleaseBuild) {
+    if (build == Build::Release) {
         if (instanceVariable) {
             return std::unexpected(
                 QStringLiteral("The installed Mikser Studio cannot run as another instance: MIKSERSTUDIO_INSTANCE is "
