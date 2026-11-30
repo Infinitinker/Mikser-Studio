@@ -47,7 +47,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 - `docs/stack.md` holds the owner's decisions, each with one reason, made before the code it governs. A new dependency, a new language, a change to a part, code adapted from another project, removing a module or renaming anything stored (project-file keys, command names, settings) is decided the same way, by the owner, before any code depends on it. Never decide such a question and build on it in the same change.
 - What `docs/stack.md` lists under "Not used, and why" stays out: among them KDDockWidgets, sol2, QML panels from plugins, `melt` as the render process, MLT's and Qt Multimedia's audio output, and GPU effects, a GPU compositor or monitor and hardware decoding before a measurement asks for them. Bringing one back is a change to `docs/stack.md`, decided first.
 - The design of a part is written in `docs/architecture.md`, in a change of its own that the owner has approved, before its code.
-- Work moves in small steps: each is a branch from `dev` and a pull request to it, green in CI and reviewed before the next step builds on it. A branch that others build on is never rewritten.
+- Work moves in small steps on `dev`: each passes every check and is reviewed before the next step builds on it. A branch that others build on is never rewritten.
 - Depth before breadth: the first version works end to end, through the interface and through the local API, with an end-to-end test that drives it through the API, before the plugin host, connectors or audio plugins are started. Their room in the project file and the core's interfaces comes first, as Modularity says.
 - Images, 3D and documents start only when the owner starts them. Breadth comes from open standards and round trips to other programs, never from their features rebuilt one by one.
 
@@ -98,7 +98,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 
 ## Tooling
 
-- C++23, built with CMake 4.2 or newer, its presets and Ninja 1.13 or newer: GCC 15 or newer on Ubuntu 26.04, and on Windows MSYS2's UCRT64 GCC, pinned to a dated snapshot that moves only on purpose, in one pull request. Lua 5.4. clang-format and clang-tidy come from Clang 21 or newer. The libraries' minimum versions are in `docs/stack.md`.
+- C++23, built with CMake 4.2 or newer, its presets and Ninja 1.13 or newer: GCC 15 or newer on Ubuntu 26.04, and on Windows MSYS2's UCRT64 GCC, pinned to a dated snapshot that moves only on purpose, in a commit of its own. Lua 5.4. clang-format and clang-tidy come from Clang 21 or newer. The libraries' minimum versions are in `docs/stack.md`.
 - Python 3.13 for the repository's own tools in `tools/`, which never ship, in a plain `venv` in `.venv/` with `pip` (`.venv\Scripts\python -m pip install -e .[dev]`). `pyproject.toml` stays standard (PEP 621). Ruff lints and formats, mypy checks types, pytest runs the tests.
 - Inno Setup 7 builds the Windows installer in CI from the pinned MSYS2 files, with `tools/installer.iss`, for the first release and not earlier; the license notices are generated at release time.
 
