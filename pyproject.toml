@@ -18,6 +18,11 @@ dev = [
     "pytest>=9.2",
 ]
 
+# The project installs no package: the tools run as scripts. Saying so keeps setuptools from taking
+# src/, the C++ code, for a Python source folder and writing the editable install's metadata there.
+[tool.setuptools]
+packages = []
+
 [tool.ruff]
 line-length = 120
 
