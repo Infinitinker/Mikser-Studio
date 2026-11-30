@@ -1,0 +1,28 @@
+# What clang-tidy checks in the C++ code: every check of the groups below, and the compiler's warnings
+# that cmake/MikserStudioCompilerOptions.cmake turns on (clang-diagnostic-*). Every finding is an
+# error. A check is left out only where this code, or a pattern the docs decide, needs it, and each one
+# left out says why, below the list. Where a check is right in general but wrong in one place, a
+# NOLINT(<check>) comment there names the check and says why.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  clang-diagnostic-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+
+  -modernize-use-trailing-return-type
+
+# Why each check above is left out:
+#
+# modernize-use-trailing-return-type: return types go in front, as in Qt's code and the C++ standard
+#   library's.
+WarningsAsErrors: '*'
+
+# Only the project's own headers: not those of Qt, Catch2 or the system.
+HeaderFilterRegex: '.*[/\\](src|tests)[/\\].*'
