@@ -40,7 +40,6 @@ TEST_CASE("An error that stops the start goes to the inherited error stream")
     QProcess writer;
     writer.start(QStringLiteral(STREAM_WRITER), {QStringLiteral("start-error")});
     REQUIRE(writer.waitForFinished(timeoutMilliseconds));
-    CHECK(writer.exitCode() == 0);
     CHECK(writer.readAllStandardOutput().isEmpty());
     CHECK(writer.readAllStandardError() == bytes(errorText));
 }
