@@ -25,7 +25,7 @@ Mikser Studio starts over in this repository, and it has no code here yet: every
 - **Connectors to the AI services you run** (planned): a connector lets Mikser Studio use an AI service, on your computer or online. Connectors speak shared, open APIs, such as the OpenAI-compatible one many AI services speak, so one connector serves every AI service that speaks its API.
 - **Open standards** (planned): Mikser Studio reads and writes open formats and speaks open protocols, rather than rebuilding other programs' features one by one.
 
-The first version is to import, cut and export video, and an agent will be able to do all of it through the API.
+The first version is to import, cut and render video, and an agent will be able to do all of it through the API.
 
 ## Getting started
 
@@ -37,7 +37,10 @@ Mikser Studio has no release and no code yet. This section fills in as the first
 Mikser Studio began as a proof of concept, which is kept privately; nothing of it is published here. This repository starts from scratch.
 
 **When can I try it?**
-With the first release, which is to import, cut and export video. To hear when it comes, watch this repository on GitHub for releases (**Watch → Custom → Releases**).
+With the first release, which is to import, cut and render video. To hear when it comes, watch this repository on GitHub for releases (**Watch → Custom → Releases**).
+
+**Where will my settings be?**
+On Windows, in `%LOCALAPPDATA%\Mikser Studio`, with your keymap, workspaces and the logs. On Linux, the settings, keymap and workspaces will be in `~/.config/Mikser Studio`, and the logs in `~/.local/state/Mikser Studio/logs`. Keys for AI services will never be written to a file: they will be kept in the system's keychain, which is Credential Manager on Windows, or taken from an environment variable.
 
 ## Contributing
 
