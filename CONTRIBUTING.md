@@ -15,12 +15,12 @@ A connector lets Mikser Studio use another AI service, on your computer or onlin
 open an issue with the connector request form, and say which API the AI service speaks, with a link
 to its docs. A shared, open API, such as the OpenAI-compatible one many AI services speak, is
 preferred over an AI service's own: one connector then serves every AI service that speaks it. How
-to write a connector comes with the first code.
+to write a connector comes with the connectors.
 
 ## Code
 
-The developer docs come with the first code: `docs/development.md`, with the setup and the checks,
-and `docs/architecture.md`, with how the code is organized. This guide links them once they exist.
+The developer docs are [docs/development.md](docs/development.md), with the setup and the checks,
+and [docs/architecture.md](docs/architecture.md), with how the code is organized.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 1. Work on a branch from `dev`, and open the pull request to `dev`. `main` gets the changes from `dev` through a pull request.

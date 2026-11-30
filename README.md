@@ -19,7 +19,7 @@
 
 ## What it does
 
-Mikser Studio starts over in this repository, and it has no code here yet: everything below is planned. It is to be a video editor with an AI pipeline that you share with AI agents:
+Mikser Studio starts over in this repository, and it has no features yet: everything below is planned. It is to be a video editor with an AI pipeline that you share with AI agents:
 
 - **Commands for you and for agents** (planned): the interface, a local API and AI agents, through MCP, all run the same commands, so an agent can do whatever you can do in the editor.
 - **Connectors to the AI services you run** (planned): a connector lets Mikser Studio use an AI service, on your computer or online. Connectors speak shared, open APIs, such as the OpenAI-compatible one many AI services speak, so one connector serves every AI service that speaks its API.
@@ -29,7 +29,7 @@ The first version is to import, cut and render video, and an agent will be able 
 
 ## Getting started
 
-Mikser Studio has no release and no code yet. This section fills in as the first version takes shape: how to install Mikser Studio and how to make a first cut.
+Mikser Studio has no release and no features yet. This section fills in as the first version takes shape: how to install Mikser Studio and how to make a first cut.
 
 ## Questions
 
@@ -76,6 +76,6 @@ Ko-fi takes cards and PayPal; buycoffee.to suits supporters in Poland, with BLIK
 
 Copyright (c) 2026 Infinitinker. Mikser Studio is free software under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later); see [LICENSE](LICENSE).
 
-The licenses of the libraries Mikser Studio ships with will be listed in `THIRD-PARTY-NOTICES.md`, which comes with the first dependency that ships.
+The licenses of the libraries Mikser Studio ships with will be listed in `THIRD-PARTY-NOTICES.md`, which comes with the first release.
 
 Mikser Studio is not affiliated with or endorsed by the makers of the software it works with.

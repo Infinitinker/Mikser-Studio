@@ -57,7 +57,7 @@ The proof of concept that came before taught most of what is here. Its base held
 
 | Part | Choice | Why |
 |---|---|---|
-| Systems | Windows and Ubuntu 26.04, both built and tested in CI from the first commit, with sanitizers on Linux | Linux from day one keeps "Linux later" a packaging task, not a port. |
+| Systems | Windows and Ubuntu 26.04, both built and tested in CI, with sanitizers on Linux | Linux from day one keeps "Linux later" a packaging task, not a port. |
 | Windows toolchain | MSYS2 UCRT64 with GCC, its packages pinned to the exact versions of one day's package database, listed in `tools/msys2-packages.txt` | One GCC on both systems, and MLT, Qt, FFmpeg and the audio libraries prebuilt from one package set. MSVC with vcpkg or KDE Craft is not used: the project builds with free compilers only. The list is moved on purpose before each release, in a commit of its own, so CI can't break with no change of ours. |
 | Packaging | A Windows installer (Inno Setup) built in CI from the pinned MSYS2 files; the Linux format decided before the first release; license notices generated at release time | Built before the first release, not before: until then there is nothing to install. The first release needs a lawful package on both systems. |
 | Tests | Catch2 v3, one test program per module, with labels for slow and end-to-end runs; Qt Test's helpers only to simulate input in interface tests; Lua plugins tested by a spec runner in the app's own plugin host | Plain, readable C++ tests, and plugins tested where they run. |
@@ -97,7 +97,7 @@ When their work starts:
 | OpenTimelineIO | 0.18.1 | 0.18.1 |
 | OpenColorIO | 2.5.1 | 2.6.0 |
 
-Neither system packages the CLAP headers, and only Ubuntu packages the VST3 SDK (3.7.10): both come in at a pinned release when their work starts. Python and the Lua checkers get their rows when the tools that use them are added.
+Neither system packages the CLAP headers, and only Ubuntu packages the VST3 SDK (3.7.10): both come in at a pinned release when their work starts. The repository's tools use Python 3.13: from python.org on Windows (MSYS2's own Python, 3.14, is not used for them) and from the deadsnakes PPA on Ubuntu 26.04. The Lua checkers get their rows with the Lua checks.
 
 ## Not used, and why
 

@@ -1,8 +1,8 @@
 # Mikser Studio
 
-A multimedia studio that the user shares with AI agents. Video comes first; sound and music editing grow to the level of a music studio such as LMMS. It works offline first: the connectors to AI services are optional. C++23 on Qt 6 and MLT, with Lua plugins, for Windows and Linux. There is no app code yet: the first version imports, cuts and renders video, with its sound, and an agent can do all of it through the local API.
+A multimedia studio that the user shares with AI agents. Video comes first; sound and music editing grow to the level of a music studio such as LMMS. It works offline first: the connectors to AI services are optional. C++23 on Qt 6 and MLT, with Lua plugins, for Windows and Linux. The app has no feature yet: the first version imports, cuts and renders video, with its sound, and an agent can do all of it through the local API.
 
-`README.md` is for users and `CONTRIBUTING.md` for contributors. Developer documentation is in `docs/`: `stack.md` (what Mikser Studio is built with, and why: the owner's decisions), `architecture.md` (the design, the code map, how the folders are organized, the include directions and the project file's room for later parts), `terms.md` and `interface-texts.md`, all written before any code, and `development.md` (setup on each system, running from source, every check, the end-to-end tests and the branches), which comes with the app's first code. `architecture.md` describes the code as it is, never a log of what changed. Keep them current when the code changes.
+`README.md` is for users and `CONTRIBUTING.md` for contributors. Developer documentation is in `docs/`: `stack.md` (what Mikser Studio is built with, and why: the owner's decisions), `architecture.md` (the design, the code map, how the folders are organized, the include directions and the project file's room for later parts), `terms.md` and `interface-texts.md`, all written before any code, and `development.md` (setup on each system, running from source, every check, the end-to-end tests and the branches). `architecture.md` describes the code as it is, never a log of what changed. Keep them current when the code changes.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 - This file changes only with the owner’s approval. The owner gives it in this session, or in the session that coordinates the projects, which agrees each change with the owner: a brief from that session that quotes the owner’s words approving a change to this file is the owner’s approval. Apply such a change at once, even while the owner is away, and commit it with the brief’s other changes.
@@ -39,7 +39,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 - Write code, docs and commit history as if strangers will read them: no real names, personal paths, secrets or machine-specific settings anywhere in the repository or its history.
 <!-- shared-end -->
 - Mikser Studio is under **GPL-3.0-or-later** (`LICENSE`). Qt HttpServer is GPL-3.0-only, so a released build as a whole is under GPL-3.0.
-- Every dependency's license must be compatible with GPL-3.0-or-later, checked before the dependency is added. Keep dependencies few and justified. The allow list will be in `tools/licenses.py`, and the `Licenses` check in CI enforces it; both come with CI, before the first dependency that ships.
+- Every dependency's license must be compatible with GPL-3.0-or-later, checked before the dependency is added. Keep dependencies few and justified. The allow list is in `tools/licenses.py`, and the `Licenses` check in CI enforces it.
 - Other open-source projects show how things are done: Kdenlive and Shotcut for editing on MLT, LMMS and Audacity for sound. Read them. Their code is adapted only where its license is compatible with GPL-3.0-or-later, as LMMS's GPL-2.0-or-later is, and it keeps its copyright notice.
 
 ## How decisions are made
@@ -72,7 +72,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 - The editor's own features are C++ modules; Lua 5.4, through its plain C API, is for plugins and connectors. A plugin runs on a thread of its own, in a sandbox with no `io`, `os`, `package`, `debug` or bytecode loading, and only the permissions its manifest declares. It reaches the app only through commands, events and jobs, and values cross as copies. The API that plugins call is described with LuaLS annotations. A connector or a plugin is added without changing the core or the interface, and without a new build of the app.
 - MLT is used only inside the media engine module, and decodes the clips' audio. All sound plays through the app's own audio engine, on a real-time audio thread, through PortAudio, from the first version. CLAP, LV2 and the app's own instruments and effects run in the app's process; VST3 plugins run in a separate host process.
 - Video effects and transitions are MLT services that the media engine attaches, so they reach the rendered file; audio effects run in the audio engine. Rendering into a media file runs in a separate render process, the same program started with `--render`, which renders a saved snapshot of the project; the app refuses missing media and replaces the output file in one step. Renders can queue.
-- Modules include one another only in the directions `docs/architecture.md` writes down. A check, which comes with the app's first code, enforces them; a new folder fails it until its directions are written down.
+- Modules include one another only in the directions `docs/architecture.md` writes down. `tools/check_includes.py` enforces them in CI; a new folder fails it until its directions are written down.
 - Open standards and later parts get their room in the project file and the core's interfaces from the start, and their code when their work starts: OpenTimelineIO first. Adding one fills its room and never reshapes the foundation.
 
 ### Working with agents
@@ -87,7 +87,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 
 ### Portability
 
-- Windows and Ubuntu 26.04 are both built and tested in CI, with sanitizers on Linux. CI comes with the app's first code, before any feature, and every check runs in it from then on.
+- Windows and Ubuntu 26.04 are both built and tested in CI, with sanitizers on Linux, and every check runs in it.
 - Platform-specific code lives only in its own module, behind a small interface. The data folder comes from `QStandardPaths`, resolved in one module, never built by hand. Qt's public modules only; a private one comes in only with a measured need.
 - On Windows, `mikser-studio.exe` is a window program in every build, debug too, and no console copy of it is built. MCP mode and the render process use the standard streams they inherit; `--help` and option errors go to those, else to the console of the program that started it, as `docs/architecture.md` describes.
 
@@ -109,9 +109,11 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 
 - Before committing, run the checks from the repository root (`python` is the venv's, `.venv\Scripts\python`):
   - For any change to Python: `python -m ruff check`, `python -m ruff format --check` (`python -m ruff format` fixes it), `python -m mypy` and `python -m pytest`.
-  - The C++ checks (the build, its tests, clang-format, clang-tidy and the include check), the spelling and terms checks and the license check come with CI and the app's first code; their commands are added here and in `docs/development.md` with them.
+  - For any change: `python tools/check_spelling.py` and `python tools/check_terms.py`.
+  - For any change to C++ or CMake, with MSYS2's UCRT64 `bin` folder first on `PATH`: `cmake --preset ci`, `cmake --build --preset ci` and `ctest --preset ci`; clang-format and clang-tidy as "Windows C++ checks" in `docs/development.md` gives them; and `python tools/check_includes.py`, which a new folder in `src/` or `tests/` needs too.
+  - For a change to `tools/msys2-packages.txt`: `python tools/msys2_packages.py check` and `python tools/licenses.py`.
   - The Lua checks (StyLua, luacheck and Lua 5.4's `luac -p`) come with the first Lua file; their commands are added here and in `docs/development.md` with them.
-  - For changes that touch Linux (platform code, paths, packaging, the Linux CI jobs): the Linux checks in WSL, as "Linux checks on Windows (WSL)" in `docs/development.md` lists them; that section comes with the app's first code.
+  - For changes that touch Linux (platform code, paths, packaging, the Linux CI jobs): the Linux checks in WSL, as "Linux checks on Windows (WSL)" in `docs/development.md` lists them.
   - The end-to-end tests are not needed before each commit: CI runs them.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->

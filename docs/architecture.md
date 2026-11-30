@@ -508,10 +508,10 @@ Each module is a folder in `src/` with a CMake library named `MikserStudio::<Mod
 | `tests/e2e/` | End-to-end tests: the app started headless as Mikser Studio E2E, each case in its own folders, driven through MCP mode and the local API, ended with `app.quit`. | the first version |
 | `tests/tools/` | The tests of the repository's tools. | the repository's tools |
 | `plugins/` | Built-in Lua plugins and connectors, one folder each, with their `spec/` folders. | the plugin host |
-| `tools/` | The repository's Python tools: `draw_icon.py`, `check_includes.py`, `check_spelling.py`, `check_terms.py`, `licenses.py`, and `make_test_media.py`, which makes the test media from FFmpeg's test sources into the build folder, never into the repository; later `installer.iss`. | the repository's tools |
-| `cmake/` | CMake modules (PascalCase), such as the helper that declares a module and its test program. | the first version |
+| `tools/` | The repository's Python tools: `draw_icon.py`, `check_includes.py`, `check_spelling.py`, `check_terms.py`, `licenses.py`, `msys2_packages.py` and the list it keeps, `msys2-packages.txt`, and `make_test_media.py`, which makes the test media from FFmpeg's test sources into the build folder, never into the repository; later `installer.iss`. | the repository's tools |
+| `cmake/` | CMake modules (PascalCase): `MikserStudioCompilerOptions.cmake`, the warnings and sanitizers of the project's own targets, and `MikserStudioModule.cmake`, the helper that declares a module and its test program. | the first version |
 | `docs/` | The developer docs: `stack.md`, this page, `terms.md`, `interface-texts.md`, `development.md`; `images/`. | the docs |
-| `.github/` | The workflows: `checks.yml` (builds and tests on Windows and Ubuntu, every check) and `e2e.yml`, later the release workflows; `ISSUE_TEMPLATE/` and `FUNDING.yml`. | the repository |
+| `.github/` | The workflows: `checks.yml` (builds and tests on Windows and Ubuntu, every check) and `e2e.yml` (with the first end-to-end test), later the release workflows; the setup the workflows share in `actions/`; `dependabot.yml`; `ISSUE_TEMPLATE/` and `FUNDING.yml`. | the repository |
 | The root | `CMakeLists.txt`, `CMakePresets.json`, `.clang-format`, `.clang-tidy`, `pyproject.toml`, and the repository's documents. | the repository |
 
 How the folders are organized:
