@@ -526,7 +526,7 @@ Commit scopes match the modules: `core`, `platform`, `project`, `engine`, `audio
 
 ## Include directions
 
-`tools/check_includes.py`, run by the `Checks` workflow, reads the tables in this section. It fails on an include the tables don't allow, on a folder in `src/` or `tests/` that they don't name, and on a cycle. A row for a module that is not built yet is allowed: it says where the module will sit before its code comes. `May include` lists every module that a module includes directly; nothing is inherited.
+`tools/check_includes.py`, run by the `Checks` workflow, reads the tables in this section. It fails on an include the tables don't allow, on a folder in `src/` or `tests/` that they don't name, on a C++ file directly in `src/` or `tests/`, and on a cycle. Library headers are matched without regard to case, as Windows finds them. A row for a module that is not built yet is allowed: it says where the module will sit before its code comes. `May include` lists every module that a module includes directly; nothing is inherited.
 
 | Module | Folder | May include | Why |
 |---|---|---|---|
@@ -545,7 +545,7 @@ Commit scopes match the modules: `core`, `platform`, `project`, `engine`, `audio
 
 | Test folder | May include | Why |
 |---|---|---|
-| `tests/e2e/` | nothing | It reaches the app only through MCP mode and the local API, as an agent does. |
+| `tests/e2e/` | only its own files | It reaches the app only through MCP mode and the local API, as an agent does. |
 | `tests/tools/` | nothing | Python, which the check does not read. |
 
 A library's headers are included only where this table says. When a header matches several rows, the longest prefix wins, so `<QtWidgets/QDockWidget>` belongs to the docking row.

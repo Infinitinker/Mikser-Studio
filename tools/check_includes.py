@@ -11,8 +11,8 @@ the longest prefix wins. It follows the section's numbered rules:
 4. a header at the top of a module's folder never includes the libraries rule 4 names;
 5. tests/<module>/ may include its module, the modules its row lists, and those modules' test folders.
 
-It also fails on a folder in src/ or tests/ that the tables do not name, and on a cycle in the
-modules' table. A row for a module not built yet is allowed.
+It also fails on a folder in src/ or tests/ that the tables do not name, on a C++ file directly in
+src/ or tests/, and on a cycle in the modules' table. A row for a module not built yet is allowed.
 
 Run it from anywhere; it checks the repository it is in:
 
@@ -138,11 +138,15 @@ def _rule_four(line: str) -> list[str]:
 
 
 def library_of(tables: Tables, header: str) -> Library | None:
-    """The library a <header> belongs to, by the longest prefix; None for one the table does not name."""
+    """The library a <header> belongs to, by the longest prefix; None for one the table does not name.
+
+    Headers are compared without regard to case, as Windows finds them: <Windows.h> is <windows.h>.
+    """
     best: tuple[int, Library] | None = None
     for library in tables.libraries:
         for entry in library.headers:
-            matches = header == entry if entry.endswith(">") else header.startswith(entry)
+            name, wanted = header.lower(), entry.lower()
+            matches = name == wanted if wanted.endswith(">") else name.startswith(wanted)
             if matches and (best is None or len(entry) > best[0]):
                 best = (len(entry), library)
     return best[1] if best else None
@@ -191,7 +195,7 @@ def owner(tables: Tables, path: PurePosixPath) -> Owner | None:
         return Owner(folder, in_tests=False, allowed=frozenset([folder, *tables.modules[folder]]))
     test_folder = f"tests/{folder}/"
     if test_folder in tables.test_folders:
-        return Owner(test_folder, in_tests=True, allowed=frozenset(tables.test_folders[test_folder]))
+        return Owner(test_folder, in_tests=True, allowed=frozenset([folder, *tables.test_folders[test_folder]]))
     if folder in tables.modules:
         return Owner(folder, in_tests=True, allowed=frozenset([folder, *tables.modules[folder]]))
     return None
@@ -207,6 +211,20 @@ def folders(root: Path) -> list[PurePosixPath]:
                 PurePosixPath(top, entry.name)
                 for entry in sorted(base.iterdir())
                 if entry.is_dir() and not entry.name.startswith(("_", "."))
+            ]
+    return found
+
+
+def loose_files(root: Path) -> list[PurePosixPath]:
+    """The C++ files directly in src/ or tests/, outside every folder the tables name."""
+    found = []
+    for top in ("src", "tests"):
+        base = root / top
+        if base.is_dir():
+            found += [
+                PurePosixPath(top, entry.name)
+                for entry in sorted(base.iterdir())
+                if entry.is_file() and entry.suffix in SOURCES
             ]
     return found
 
@@ -266,6 +284,9 @@ def problems(root: Path) -> list[Problem]:
     looped = cycle(tables.modules)
     if looped:
         found.append(Problem(str(ARCHITECTURE), 0, f"the modules' table has a cycle: {' -> '.join(looped)}"))
+    for path in loose_files(root):
+        message = "is a C++ file outside every folder the tables in docs/architecture.md name: move it into one"
+        found.append(Problem(str(path), 0, message))
     for folder in folders(root):
         place = owner(tables, PurePosixPath(folder, "file"))
         if place is None:

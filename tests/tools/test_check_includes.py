@@ -149,6 +149,27 @@ def test_a_library_included_where_the_table_does_not_allow_it_is_named(tmp_path:
     ]
 
 
+def test_library_headers_are_compared_without_regard_to_case(tmp_path: Path) -> None:
+    """Windows finds <Windows.h> as <windows.h>, so it is kept to the same folders."""
+    root = tree(tmp_path, {"src/engine/Media.cpp": "#include <Windows.h>\n"})
+    assert found(root) == [
+        "src/engine/Media.cpp:1: <Windows.h> is The system's own APIs's, which only src/platform/ may include"
+    ]
+
+
+def test_a_cpp_file_directly_in_src_or_tests_is_named(tmp_path: Path) -> None:
+    """No folder places it, so no row says what it may include."""
+    root = tree(tmp_path, {"src/main.cpp": "#include <mlt++/Mlt.h>\n", "tests/Helpers.h": "", "tests/notes.txt": ""})
+    message = "is a C++ file outside every folder the tables in docs/architecture.md name: move it into one"
+    assert found(root) == [f"src/main.cpp: {message}", f"tests/Helpers.h: {message}"]
+
+
+def test_a_test_folder_of_the_table_includes_its_own_headers(tmp_path: Path) -> None:
+    """tests/e2e/ may include its own helpers, though it includes no module."""
+    root = tree(tmp_path, {"tests/e2e/Helpers.h": "", "tests/e2e/Cut.cpp": '#include "e2e/Helpers.h"\n'})
+    assert found(root) == []
+
+
 def test_a_modules_top_header_never_includes_a_hidden_library(tmp_path: Path) -> None:
     """Rule 4: MLT stays out of engine's interface, though engine's sources and folders may include it."""
     root = tree(
