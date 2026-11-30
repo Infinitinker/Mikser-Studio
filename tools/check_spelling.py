@@ -81,7 +81,7 @@ OTHERS_FOLDERS = ("licenses", "vendor")
 LETTERS = re.compile(r"[A-Za-z]+")
 PARTS = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 OPENING_QUOTES = "\"'`“‘"  # noqa: RUF001 - the curly quotes are what the check looks for
-CLOSING_QUOTES = "\"'`”’"  # noqa: RUF001
+CLOSING_QUOTES = "\"'`”’"  # noqa: RUF001 - the curly quotes are what the check looks for
 CELL_BORDER = re.compile(r"(?<!\\)\|")
 
 
