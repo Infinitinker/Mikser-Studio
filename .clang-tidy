@@ -16,13 +16,24 @@ Checks: >
   portability-*,
   readability-*,
 
-  -modernize-use-trailing-return-type
+  -misc-include-cleaner,
+  -modernize-use-trailing-return-type,
+  -portability-avoid-pragma-once
 
 # Why each check above is left out:
 #
+# misc-include-cleaner: <windows.h> and Qt's headers (<QtCore/QStringList>) declare what headers
+#   inside them define, which the check takes for missing includes.
 # modernize-use-trailing-return-type: return types go in front, as in Qt's code and the C++ standard
 #   library's.
+# portability-avoid-pragma-once: #pragma once is the code's include guard, and GCC and Clang, the
+#   compilers the code is built with, support it.
 WarningsAsErrors: '*'
 
 # Only the project's own headers: not those of Qt, Catch2 or the system.
 HeaderFilterRegex: '.*[/\\](src|tests)[/\\].*'
+
+CheckOptions:
+  # Plain structs, with every member public, are data, whatever functions they have.
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+  cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true

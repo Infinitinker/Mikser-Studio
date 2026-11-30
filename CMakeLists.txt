@@ -16,6 +16,8 @@ endif()
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+# The code uses no C++ modules; scanning for them adds GCC flags that clang-tidy rejects.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(MikserStudioCompilerOptions)
@@ -30,3 +32,5 @@ find_package(Catch2 3.7 REQUIRED)
 include(Catch)
 
 enable_testing()
+
+add_subdirectory(src/core)
