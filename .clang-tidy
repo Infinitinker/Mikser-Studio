@@ -16,12 +16,16 @@ Checks: >
   portability-*,
   readability-*,
 
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
   -misc-include-cleaner,
   -modernize-use-trailing-return-type,
   -portability-avoid-pragma-once
 
 # Why each check above is left out:
 #
+# clang-analyzer-optin.core.EnumCastOutOfRange: it takes flags combined with |, an enum's values used
+#   as bits, for a cast out of the enum's range. Clang 21 reports it inside Catch2's own header, for
+#   every REQUIRE_FALSE.
 # misc-include-cleaner: <windows.h> and Qt's headers (<QtCore/QStringList>) declare what headers
 #   inside them define, which the check takes for missing includes.
 # modernize-use-trailing-return-type: return types go in front, as in Qt's code and the C++ standard
