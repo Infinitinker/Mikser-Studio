@@ -1,6 +1,7 @@
 # Build output
 /build/
 dist/
+CMakeUserPresets.json
 
 # Python: the virtual environment for the repository's tools, their caches, and the metadata an
 # editable install writes

@@ -1,0 +1,70 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 4, "minor": 2, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"}
+    },
+    {
+      "name": "debug",
+      "inherits": "base",
+      "displayName": "Debug",
+      "description": "For development: debug information, no optimization, and the tests, into build/debug. On Windows, configure from MSYS2's UCRT64 environment.",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "displayName": "Release",
+      "description": "An optimized build from source, which runs as Mikser Studio Dev, into build/release.",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}
+    },
+    {
+      "name": "ci",
+      "inherits": "base",
+      "displayName": "Checks",
+      "description": "What the Checks workflow builds: a debug build with the compiler's warnings as errors, into build/ci, whose compile commands clang-tidy reads.",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "MIKSERSTUDIO_WARNINGS_AS_ERRORS": "ON"}
+    },
+    {
+      "name": "ci-sanitizers",
+      "inherits": "ci",
+      "displayName": "Checks with sanitizers",
+      "description": "The ci build with AddressSanitizer and UndefinedBehaviorSanitizer, into build/ci-sanitizers. For Linux: MinGW's GCC has no AddressSanitizer.",
+      "cacheVariables": {"MIKSERSTUDIO_SANITIZERS": "address;undefined"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "debug", "configurePreset": "debug", "description": "Builds the debug preset."},
+    {"name": "release", "configurePreset": "release", "description": "Builds the release preset."},
+    {"name": "ci", "configurePreset": "ci", "description": "Builds the ci preset, as the Checks workflow does."},
+    {"name": "ci-sanitizers", "configurePreset": "ci-sanitizers", "description": "Builds the ci-sanitizers preset, as the Linux C++ checks do."}
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "description": "Runs the debug build's tests.",
+      "output": {"outputOnFailure": true},
+      "execution": {"noTestsAction": "error"}
+    },
+    {
+      "name": "ci",
+      "configurePreset": "ci",
+      "description": "Runs the ci build's tests, as the Checks workflow does.",
+      "output": {"outputOnFailure": true},
+      "execution": {"noTestsAction": "error"}
+    },
+    {
+      "name": "ci-sanitizers",
+      "configurePreset": "ci-sanitizers",
+      "description": "Runs the tests with the sanitizers, as the Linux C++ checks do.",
+      "output": {"outputOnFailure": true},
+      "execution": {"noTestsAction": "error"}
+    }
+  ]
+}

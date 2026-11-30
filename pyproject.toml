@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mikser-studio"
-version = "0.0.0"
+dynamic = ["version"]
 description = "A multimedia studio you share with AI agents. Create and edit video, sound, images and more, with the AI services you choose, local or online."
 requires-python = ">=3.13"
 license = "GPL-3.0-or-later"
