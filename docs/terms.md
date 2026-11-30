@@ -187,3 +187,15 @@ The concepts of this project alone. A shared term means something else here only
 | keymap | `keymap.json` in the data folder: only the user’s changes to the commands’ default keys. | shortcut map, key config |
 | menu table | The interface’s data that places commands in its menus. A command spec never holds menu placement. | menu config, menu manifest |
 | schema form | A form the interface builds from a JSON Schema, for a command’s params and a plugin’s settings alike: it draws the fields it knows, and `core` checks every value. | generated form, dynamic form, property editor |
+
+## Words the terms check refuses
+
+These words have no other honest sense in this project, so `tools/check_terms.py` refuses them, in any case and with a plural *s*, in every tracked Markdown file and everywhere in `src/`, which holds the interface’s texts. It skips the cells under a **Not** column, such as this table’s. A line that needs one of them names it and says why in a comment on that line: `terms-check: allow <word> (<reason>)`. Every other question of terms is for review.
+
+| Not | Use |
+|---|---|
+| hotkey | shortcut |
+| add-on, addon | plugin |
+| preferences | settings |
+| MVP | first version |
+| xrun | underrun |
