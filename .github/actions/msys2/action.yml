@@ -1,0 +1,52 @@
+# Installs MSYS2 with exactly the UCRT64 packages tools/msys2-packages.txt pins, from MSYS2's
+# repository: GCC, CMake, Ninja, Qt, Catch2, clang-format and clang-tidy, and what they depend on.
+# Steps then run in it with `shell: msys2 {0}`, and MSYS2_ROOT names where it is. Used by the
+# Windows C++ checks and Licenses jobs of checks.yml.
+# Needs a checkout and the python action first: tools/msys2_packages.py gives the packages' URLs and
+# checks the result, with the python action's Python.
+name: MSYS2
+description: Installs MSYS2 with exactly the UCRT64 packages tools/msys2-packages.txt pins.
+
+runs:
+  using: composite
+  steps:
+    # An exact release, since a moving tag would also move the msys base and its keyring. No install:
+    # or pacboy:, which run pacman -S against the base's database and would install its newest
+    # versions, not the list's. path-type inherit lets the msys2 shell find the runner's git, since
+    # the list does not install MSYS2's.
+    - uses: msys2/setup-msys2@v2.34.0
+      id: msys2
+      with:
+        msystem: UCRT64
+        update: false
+        cache: false
+        path-type: inherit
+
+    # The runner image has an MSYS2 of its own in C:\msys64, and setup-msys2 installs a fresh one
+    # elsewhere, so the tools never rely on that default.
+    - name: Point the tools at this MSYS2
+      shell: pwsh
+      env:
+        LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+      run: '"MSYS2_ROOT=$env:LOCATION" >> $env:GITHUB_ENV'
+
+    - name: Cache the packages' files
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.msys2.outputs.msys2-location }}/var/cache/pacman/pkg
+        key: msys2-ucrt64-${{ hashFiles('tools/msys2-packages.txt') }}
+
+    - name: List the packages' URLs
+      shell: pwsh
+      run: python tools/msys2_packages.py urls > "$env:RUNNER_TEMP/msys2-urls.txt"
+
+    # Every file in one transaction, so pacman resolves the dependencies among them: in batches, a
+    # batch could need a package from a later one. pacman checks each file's signature, and takes a
+    # file the cache already holds from there.
+    - name: Install the pinned packages
+      shell: msys2 {0}
+      run: pacman -U --noconfirm $(tr -d '\r' < "$(cygpath -u "$RUNNER_TEMP")/msys2-urls.txt")
+
+    - name: Check the installed packages against the list
+      shell: pwsh
+      run: python tools/msys2_packages.py check --exact

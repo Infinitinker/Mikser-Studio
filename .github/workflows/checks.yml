@@ -1,0 +1,129 @@
+name: Checks
+
+# Pushes to the two long-lived branches, and pull requests, also from forks. The jobs have short,
+# fixed names, so they can be required status checks of the main branch.
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+# A newer push to the same branch or pull request cancels the run still going for the older one.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The checks that read only the repository's text, and give the same result on every system: the
+  # include directions of docs/architecture.md, American spelling, and the words docs/terms.md
+  # refuses. They need only Python's standard library, so nothing is installed or cached.
+  lint:
+    name: Lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/python
+        with:
+          cache: "false"
+      - name: Include directions
+        run: python tools/check_includes.py
+      - name: Spelling
+        run: python tools/check_spelling.py
+      - name: Terms
+        run: python tools/check_terms.py
+
+  # The repository's Python tools, linted, type-checked and tested on each system, since the tools
+  # run on both: developers' machines and CI's runners.
+  python:
+    name: ${{ matrix.name }} Python checks
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+          - name: Linux
+            os: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/python
+      - name: Install
+        run: python -m pip install -e .[dev]
+      - name: Lint
+        run: python -m ruff check
+      - name: Format
+        run: python -m ruff format --check
+      - name: Types
+        run: python -m mypy
+      - name: Tests
+        run: python -m pytest
+
+  # The C++ code with MSYS2's UCRT64 toolchain, as tools/msys2-packages.txt pins it: clang-format,
+  # the ci preset's build, where GCC's warnings are errors, clang-tidy on that build's compile
+  # commands, and the tests. Each step fails on any finding.
+  windows-cpp:
+    name: Windows C++ checks
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/python
+        with:
+          cache: "false"
+      - uses: ./.github/actions/msys2
+      # Only here: MSYS2's Clang 23.1 is the one developers format with, and Ubuntu's 21.1 can format
+      # differently.
+      - name: Format
+        shell: msys2 {0}
+        run: git ls-files '*.cpp' '*.h' | xargs clang-format --dry-run --Werror
+      - name: Configure
+        shell: msys2 {0}
+        run: cmake --preset ci
+      - name: Build with the warnings as errors
+        shell: msys2 {0}
+        run: cmake --build --preset ci
+      - name: clang-tidy
+        shell: msys2 {0}
+        run: git ls-files '*.cpp' | xargs clang-tidy -p build/ci --quiet
+      - name: Tests
+        shell: msys2 {0}
+        run: ctest --preset ci
+
+  # The C++ code with Ubuntu's GCC 15, with AddressSanitizer and UndefinedBehaviorSanitizer, and
+  # clang-tidy 21.1 on that build's compile commands, so the Linux branches of the platform code are
+  # linted too. clang-format runs only on Windows.
+  linux-cpp:
+    name: Linux C++ checks
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/linux-libraries
+      - name: Configure
+        run: cmake --preset ci-sanitizers
+      - name: Build with the sanitizers
+        run: cmake --build --preset ci-sanitizers
+      - name: clang-tidy
+        run: git ls-files '*.cpp' | xargs clang-tidy -p build/ci-sanitizers --quiet
+      - name: Tests
+        run: ctest --preset ci-sanitizers
+
+  # The licenses of the MSYS2 packages tools/msys2-packages.txt pins, against the allow list and the
+  # exceptions in tools/licenses.py, read from the packages the msys2 action installs.
+  licenses:
+    name: Licenses
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/python
+        with:
+          cache: "false"
+      - uses: ./.github/actions/msys2
+      - name: Licenses
+        run: python tools/licenses.py

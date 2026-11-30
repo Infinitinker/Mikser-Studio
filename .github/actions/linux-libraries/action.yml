@@ -1,0 +1,14 @@
+# Installs what the Linux C++ checks build and lint with, from Ubuntu's packages: GCC, CMake, Ninja,
+# Qt 6 Base, Catch2 and clang-tidy. Used by the Linux C++ checks job of checks.yml.
+# Needs a checkout first, as every local action does.
+name: Linux libraries
+description: Installs GCC, CMake, Ninja, Qt 6 Base, Catch2 and clang-tidy with apt-get.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the compiler, the tools and the libraries
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends g++ cmake ninja-build qt6-base-dev catch2 clang-tidy
