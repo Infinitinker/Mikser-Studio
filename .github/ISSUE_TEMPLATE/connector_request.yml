@@ -1,12 +1,12 @@
 name: Connector request
-description: Ask for Mikser Studio to work with another AI tool or service.
+description: Ask for Mikser Studio to work with another AI service.
 labels: [connector]
 body:
   - type: textarea
-    id: tool
+    id: service
     attributes:
-      label: The tool or service
-      description: Which AI tool or service, and what you would use it for in Mikser Studio.
+      label: The AI service
+      description: Which AI service, and what you would use it for in Mikser Studio.
     validations:
       required: true
   - type: textarea

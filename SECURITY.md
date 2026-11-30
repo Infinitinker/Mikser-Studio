@@ -2,7 +2,7 @@
 # Security
 <!-- shared-end -->
 
-Mikser Studio is made to open media files from anywhere, keep keys for AI services, connect to the AI tools you run, and serve a local API that AI agents and other programs on the computer can reach, so security problems in it matter from the first version on. Thank you for reporting them.
+Mikser Studio is made to open media files from anywhere, connect to the AI services you run and keep their keys, and serve a local API that AI agents and other programs on the computer can reach, so security problems in it matter from the first version on. Thank you for reporting them.
 
 <!-- shared-start [github]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 ## Reporting a vulnerability
