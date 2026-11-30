@@ -99,6 +99,15 @@ def test_an_exception_no_package_needs_is_named(tmp_path: Path) -> None:
     ]
 
 
+def test_the_exceptions_of_a_package_the_check_cannot_judge_are_not_named(tmp_path: Path) -> None:
+    """Only the version mismatch is named, not the exception the package may still need."""
+    root = msys2(tmp_path, {"lib": ["custom"]}, version="2.0-1")
+    problems, _ = licenses.problems(listing("lib"), root, (Allowance("lib", "custom", "Its reason."),))
+    assert [str(problem) for problem in problems] == [
+        "tools/msys2-packages.txt:3: lib 1.0-1 is listed, but version 2.0-1 is installed: install the list first",
+    ]
+
+
 def test_a_listed_package_that_is_not_installed_as_listed_is_named(tmp_path: Path) -> None:
     """The check reads only the versions the list pins."""
     root = msys2(tmp_path, {"lib": ["spdx:MIT"]}, version="2.0-1")

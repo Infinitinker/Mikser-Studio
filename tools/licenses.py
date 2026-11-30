@@ -279,16 +279,19 @@ def problems(
     packages = installed(msys2_root)
     found = []
     verdicts = []
+    unjudged = set()
     for listed in read_list(list_text):
         version, license_lines = packages.get(PREFIX + listed.name, ("", []))
         if version != listed.version:
             where = f"version {version} is installed" if version else "it is not installed"
             message = f"{listed.name} {listed.version} is listed, but {where}: install the list first"
             found.append(Problem(str(LIST.as_posix()), listed.line, message))
+            unjudged.add(listed.name)
             continue
         if not license_lines:
             message = f"{listed.name} names no license in pacman's database, so the check cannot judge it"
             found.append(Problem(str(LIST.as_posix()), listed.line, message))
+            unjudged.add(listed.name)
             continue
         verdict = judge(listed.name, license_lines, exceptions)
         verdicts.append(verdict)
@@ -299,7 +302,8 @@ def problems(
                 " and has no exception for it there"
             )
             found.append(Problem(str(LIST.as_posix()), listed.line, message))
-    for allowance in unused(verdicts, exceptions):
+    # A package the check could not judge may still need its exceptions, so they are not called unused.
+    for allowance in unused(verdicts, [allowance for allowance in exceptions if allowance.package not in unjudged]):
         message = f'no package needs the exception for {allowance.package}\'s "{allowance.license}": remove it'
         found.append(Problem("tools/licenses.py", 0, message))
     return found, len(verdicts)
