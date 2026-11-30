@@ -61,7 +61,6 @@ class Package:
     version: str
     depends: tuple[str, ...] = ()
     provides: tuple[str, ...] = ()
-    licenses: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -99,7 +98,6 @@ def installed(msys2_root: Path) -> dict[str, Package]:
             version=values["VERSION"][0],
             depends=tuple(values.get("DEPENDS", ())),
             provides=tuple(values.get("PROVIDES", ())),
-            licenses=tuple(values.get("LICENSE", ())),
         )
         packages[package.name] = package
     return packages

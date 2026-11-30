@@ -25,7 +25,6 @@ def install(root: Path, packages: list[Package], *, synced: dt.datetime = DATABA
         folder.mkdir(parents=True)
         lines = [f"%NAME%\n{package.name}\n", f"%VERSION%\n{package.version}\n", "%ARCH%\nany\n"]
         for field, values in (
-            ("LICENSE", package.licenses),
             ("DEPENDS", package.depends),
             ("PROVIDES", package.provides),
         ):
