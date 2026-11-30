@@ -53,12 +53,15 @@ All of them are the one program, `mikser-studio`, except the VST3 host. Every pr
 
 One app runs per instance: a second start of the same instance hands its files to the running app and ends. The app holds one project at a time; opening another closes the current one first, asking about unsaved changes.
 
+On Windows, `mikser-studio.exe` is a window program in every build, debug too, so a start from the desktop opens no console, and no console copy of it is built. MCP mode and the render process read and write the standard streams they inherit, the pipes of the program that started them. `--help` and option errors go to the standard streams the program inherits; when it inherits none, to the console of the program that started it, which it attaches to (`AttachConsole(ATTACH_PARENT_PROCESS)`) and leaves once it has written; when that has none either, nowhere. An error that stops the start, with nowhere to write it, is shown in a message box. A console program that the app starts, such as an MCP server over stdio, starts with no window of its own (`CREATE_NO_WINDOW`) and pipes for its streams. This code is in `src/platform/`. An option error ends the program with exit code 2, and an error that stops the start with 1.
+
 ### Options
 
 Each command-line option is short and says what it does. One parser in `src/app/` reads them.
 
 | Option | What it does | Passed by |
 |---|---|---|
+| `--help` | Lists the options in this table and what each does, then ends. | the user |
 | `--mcp` | Runs MCP mode over stdio. | the agent's MCP client, from its settings |
 | `--headless` | Runs the app without the interface. | the user, a script, a test, or MCP mode when the system has no display |
 | `--unattended` | No one is there to ask: destructive calls from callers other than the user run as agreed, and the log records each one (see [Agreement to destructive calls](#agreement-to-destructive-calls)). | the user, for an unattended run; never MCP mode |
@@ -599,12 +602,14 @@ The data folder is `%LOCALAPPDATA%\Mikser Studio` on Windows. On Linux the syste
 
 `e2e` is the only value of `MIKSERSTUDIO_INSTANCE`; any other value, or any value in a release build, is refused at start. The API's port is chosen by the system when the app starts and written to the discovery file; `--port` fixes it. The end-to-end tests give each case its own folders under a temporary folder, so cases never share a discovery file or a lock. Tests write only to temporary folders or the E2E instance's folders.
 
+A release build, the one that makes the installed app, is one configured with `MIKSERSTUDIO_INSTALLED_APP=ON`, which only the release's build sets; every other build, the `release` preset's too, is a build from source.
+
 Never written: keys for AI services (the keychain or environment variables only), anything beside the program's own files, and media paths in any form other than the project's.
 
 ## Open questions
 
 - **The Linux package format,** decided before the first release.
-- **The Windows program and its standard streams:** whether `mikser-studio.exe` is built as a console or a window program, so that MCP mode, `--headless` and the render process get stdio while a start from the desktop shows no console; settled with the program's first code, by starting it from an MCP client, a terminal and the desktop.
+- **`--headless` from a terminal:** the window program gives the terminal's prompt back at once, and `app.quit` stops it; whether it should do more is settled with the headless app.
 - **A window without a blink:** the one-day spike that stack.md names confirms it before the interface is built on the window.
 - **The VST3 host:** its protocol (a round trip in each period, or one period of latency), the channels on each system, and its folder and commit scope. Settled when VST3 work starts.
 - **Where OpenFX plugins run:** in the app's process through MLT's `openfx` module, or in a host process. Their room in the file is the same either way; settled when OpenFX work starts.

@@ -89,6 +89,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 
 - Windows and Ubuntu 26.04 are both built and tested in CI, with sanitizers on Linux. CI comes with the app's first code, before any feature, and every check runs in it from then on.
 - Platform-specific code lives only in its own module, behind a small interface. The data folder comes from `QStandardPaths`, resolved in one module, never built by hand. Qt's public modules only; a private one comes in only with a measured need.
+- On Windows, `mikser-studio.exe` is a window program in every build, debug too, and no console copy of it is built. MCP mode and the render process use the standard streams they inherit; `--help` and option errors go to those, else to the console of the program that started it, as `docs/architecture.md` describes.
 
 ### Ease of use
 
@@ -98,7 +99,7 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 
 ## Tooling
 
-- C++23, built with CMake 4.2 or newer, its presets and Ninja 1.13 or newer: GCC 15 or newer on Ubuntu 26.04, and on Windows MSYS2's UCRT64 GCC, pinned to a dated snapshot that moves only on purpose, in a commit of its own. Lua 5.4. clang-format and clang-tidy come from Clang 21 or newer. The libraries' minimum versions are in `docs/stack.md`.
+- C++23, built with CMake 4.2 or newer, its presets and Ninja 1.13 or newer: GCC 15 or newer on Ubuntu 26.04, and on Windows MSYS2's UCRT64 GCC. MSYS2's UCRT64 packages are pinned to exact versions in `tools/msys2-packages.txt`, which CI installs exactly; the list is refreshed only on purpose, before each release, in a commit of its own, and a new library joins it with the module that uses it. Lua 5.4. clang-format and clang-tidy come from Clang 21 or newer; CI runs clang-format with the pinned MSYS2 Clang, whose formatting is the one that counts. The libraries' minimum versions are in `docs/stack.md`.
 - Python 3.13 for the repository's own tools in `tools/`, which never ship, in a plain `venv` in `.venv/` with `pip` (`.venv\Scripts\python -m pip install -e .[dev]`). `pyproject.toml` stays standard (PEP 621). Ruff lints and formats, mypy checks types, pytest runs the tests.
 - Inno Setup 7 builds the Windows installer in CI from the pinned MSYS2 files, with `tools/installer.iss`, for the first release and not earlier; the license notices are generated at release time.
 
@@ -108,7 +109,8 @@ A multimedia studio that the user shares with AI agents. Video comes first; soun
 
 - Before committing, run the checks from the repository root (`python` is the venv's, `.venv\Scripts\python`):
   - For any change to Python: `python -m ruff check`, `python -m ruff format --check` (`python -m ruff format` fixes it), `python -m mypy` and `python -m pytest`.
-  - The C++ checks (the build, its tests, clang-format, clang-tidy and the include check), the Lua checks (StyLua, luacheck and Lua 5.4's `luac -p`), the spelling and terms checks and the license check come with CI and the app's first code; their commands are added here and in `docs/development.md` with them.
+  - The C++ checks (the build, its tests, clang-format, clang-tidy and the include check), the spelling and terms checks and the license check come with CI and the app's first code; their commands are added here and in `docs/development.md` with them.
+  - The Lua checks (StyLua, luacheck and Lua 5.4's `luac -p`) come with the first Lua file; their commands are added here and in `docs/development.md` with them.
   - For changes that touch Linux (platform code, paths, packaging, the Linux CI jobs): the Linux checks in WSL, as "Linux checks on Windows (WSL)" in `docs/development.md` lists them; that section comes with the app's first code.
   - The end-to-end tests are not needed before each commit: CI runs them.
 
