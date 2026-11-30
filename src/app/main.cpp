@@ -21,7 +21,8 @@ namespace {
 constexpr int startError = 1;
 constexpr int optionError = 2;
 
-// Every option the user may pass: the first Options table in docs/architecture.md.
+// The options the program takes so far: only --help, of the first Options table in
+// docs/architecture.md. Each other option of that table joins here with its code.
 constexpr std::string_view help = "Usage: mikser-studio [option]\n"
                                   "\n"
                                   "Options:\n"
