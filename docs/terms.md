@@ -11,7 +11,7 @@ Each concept has one name, used in the interface, the code, file names, storage 
 | user | The human who uses the app. The interface may address the user as “you”. | person, customer |
 | app | The program itself. “Apps” still means programs in general where the system’s own words say so, as in Smart App Control. A project’s own table may give the word a meaning of its own. | |
 | instance | One of the app’s three forms, each with its own name and folders: the installed app; Mikser Studio Dev, run from source; and Mikser Studio E2E, which the end-to-end tests run. | copy, mode, variant |
-| the system | What the app runs on: Windows, macOS or Linux. “Platform” is only for the target of a release. | OS, operating system |
+| the system | What the app runs on: Windows, macOS or Linux. “Platform” is only for the target of a release and for the code that differs by system: the platform module (code.platform) and the README’s platform badge. | OS, operating system |
 | quit | Ending the app: **Quit** in the interface. “Close” is for a window. | exit |
 | interface | The visible part of the app. In the code, `ui` may still name it. | UI, GUI |
 | folder | A folder on the disk. “Directory” only where an API or a tool names it so. | directory |

@@ -17,7 +17,7 @@ How the texts of the interface are written: labels, buttons, menus, hints, messa
 | No contractions. | Do not save, The file cannot be opened. | Don’t save, The file can’t be opened. |
 | No “Please”. | Choose PNG or JPEG. | Please choose PNG or JPEG. |
 | A count is written as “Label: n”. | Files chosen: 3, Errors: 2 | 3 files chosen, Errors (2) |
-| A control with a shortcut shows it as “Action (shortcut)” in its tooltip, with the keys of the system it runs on. | Undo (Ctrl+Z), New tab (⌘T) | Ctrl+Z: Undo |
+| A control with a shortcut shows it as “Command (shortcut)” in its tooltip, with the keys of the system it runs on. | Undo (Ctrl+Z), New tab (⌘T) | Ctrl+Z: Undo |
 | An error says what happened, then what to do, in the user’s terms, never as a stack trace. | The file could not be saved: the disk is full. Free some space, then try again. | ENOSPC: no space left on device |
 | “Could not” for an attempt that did not work, “cannot” for a state that lasts, never “failed”. | The settings could not be saved. This folder cannot be changed: it is read-only. | Saving the settings failed. Failed to change the folder. |
 | One name per concept: the terms in `docs/terms.md`. | a term’s name | synonyms for it |
