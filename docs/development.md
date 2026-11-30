@@ -70,6 +70,31 @@ build/debug/src/app/mikser-studio.exe --help
 
 Run from source, it is **Mikser Studio Dev**, and with `MIKSERSTUDIO_INSTANCE=e2e`, **Mikser Studio E2E**, each with folders of its own ([architecture.md](architecture.md) describes them). On Windows it is a window program in every build: it writes `--help` and its errors to the standard streams it inherits, as in the MSYS2 shell, else to the console of the program that started it. PowerShell and the Command Prompt don't wait for a window program, so its text appears after their prompt; `start /wait` in the Command Prompt, or `Start-Process -Wait -NoNewWindow` in PowerShell, waits for it and gives its exit code. An option it doesn't know ends it with exit code 2, and an instance it refuses with 1.
 
+### Trying its streams by hand
+
+The tests start the program with pipes for its streams, as an MCP client does. The other starts on Windows are tried by hand, after a change to `src/platform/StandardStreams.cpp` or to the program's options, from the repository root with the `debug` build. That build loads Qt from MSYS2, so put `C:\msys64\ucrt64\bin` first on `PATH` in each window: `set PATH=C:\msys64\ucrt64\bin;%PATH%` in the Command Prompt, or the PowerShell line in [the setup](#requirements-and-setup-on-windows). Each is tried with three cases:
+- `--help`, which writes the options and ends with 0;
+- an option it doesn't know, such as `--hepl`, which writes an error and ends with 2;
+- `MIKSERSTUDIO_INSTANCE=bad`, which writes an error and ends with 1.
+
+From the Command Prompt, with `set MIKSERSTUDIO_INSTANCE=bad` first for the third case (`set MIKSERSTUDIO_INSTANCE=` removes it). The text appears in that console, and `echo %errorlevel%` shows the exit code:
+
+```bat
+start /wait build\debug\src\app\mikser-studio.exe --help
+```
+
+From PowerShell, with `$env:MIKSERSTUDIO_INSTANCE = 'bad'` first for the third case (`Remove-Item Env:MIKSERSTUDIO_INSTANCE` removes it). The text appears in that window, then the exit code:
+
+```powershell
+(Start-Process build\debug\src\app\mikser-studio.exe -ArgumentList --help -Wait -NoNewWindow -PassThru).ExitCode
+```
+
+With no standard streams and no console to write to, an error that stops the start is shown in a message box. To see it, set `MIKSERSTUDIO_INSTANCE` to `bad` in PowerShell as above, then start the program from `pythonw`, which has neither. The box says what the Command Prompt showed, and the exit code, 1, appears once it is closed:
+
+```powershell
+(Start-Process .venv\Scripts\pythonw.exe -ArgumentList '-c "import subprocess, sys; sys.exit(subprocess.run([''build\\debug\\src\\app\\mikser-studio.exe'']).returncode)"' -Wait -PassThru).ExitCode
+```
+
 ## Checks
 
 The `Checks` workflow (`.github/workflows/checks.yml`) runs every check below for each push to `main` and `dev` and for each pull request; a newer push cancels the run still going. Run them yourself before pushing. Its jobs:
@@ -148,7 +173,7 @@ Then the tests, written with Catch2, which ctest runs:
 ctest --preset ci
 ```
 
-A test is a `TEST_CASE` in the test file of the module it tests, in `tests/<module>/`. A new test file goes into the `TESTS` of its module's `mikserstudio_add_module` call, in `src/<module>/CMakeLists.txt`. A new module is a folder in `src/` with a `CMakeLists.txt` that calls `mikserstudio_add_module` (`cmake/MikserStudioModule.cmake` describes it), an `add_subdirectory` in the root `CMakeLists.txt`, and its row under "Include directions" in [architecture.md](architecture.md#include-directions), written before its code.
+A test is a `TEST_CASE` in the test file of the module it tests, in `tests/<module>/`. A new test file goes into the `TESTS` of its module's `mikserstudio_add_module` call, in `src/<module>/CMakeLists.txt`. The program's tests, in `tests/app/`, are the exception: they start the built program, so `src/app/CMakeLists.txt` builds them as a target of their own, `mikserstudio-app-tests`, and a new test file goes there. A new module is a folder in `src/` with a `CMakeLists.txt` that calls `mikserstudio_add_module` (`cmake/MikserStudioModule.cmake` describes it), an `add_subdirectory` in the root `CMakeLists.txt`, and its row under "Include directions" in [architecture.md](architecture.md#include-directions), written before its code.
 
 ### Licenses
 
