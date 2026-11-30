@@ -250,7 +250,7 @@ def cap(at: PointAt, panel: Panel, cx: float, cy: float, color: tuple[int, int, 
     top = [front[0], base[0], base[1], front[1]]
     side = [front[1], base[1], base[2], front[2]]
     dark = (*mix(color, (0, 0, 0), 0.55), 255)
-    # The top catches the light from behind; the grey master cap only a little, to stay dark.
+    # The top catches the light from behind; the gray master cap only a little, to stay dark.
     lit = (*mix(color, (255, 255, 255), 0.55 if color in ACCENTS else 0.2), 255)
     layers = [fill(side, dark), fill(top, lit), fill(front, (*color, 255))]
     if not panel.simple:
