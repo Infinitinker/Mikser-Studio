@@ -63,8 +63,8 @@ TEST_CASE("A refused instance stops the start, with exit code 1")
     CHECK(refused.exitCode == 1);
     CHECK(refused.output.isEmpty());
     CHECK(QString::fromUtf8(refused.error) ==
-          QStringLiteral("The environment variable MIKSERSTUDIO_INSTANCE cannot be “bad”: its only value is “e2e”. "
-                         "Set it to “e2e” or remove it, then start Mikser Studio again.\n"));
+          QStringLiteral("The environment variable MIKSERSTUDIO_INSTANCE cannot be “bad”: its only value is \"e2e\". "
+                         "Set it to \"e2e\" or remove it, then start Mikser Studio again.\n"));
 }
 
 TEST_CASE("With no option and an accepted instance it ends with 0, writing nothing")

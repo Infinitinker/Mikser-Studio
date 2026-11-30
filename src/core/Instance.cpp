@@ -32,7 +32,7 @@ std::expected<Instance, QString> chooseInstance(Build build, const std::optional
         };
     }
     return std::unexpected(QStringLiteral("The environment variable MIKSERSTUDIO_INSTANCE cannot be “%1”: its only "
-                                          "value is “e2e”. Set it to “e2e” or remove it, then start Mikser Studio "
+                                          "value is \"e2e\". Set it to \"e2e\" or remove it, then start Mikser Studio "
                                           "again.")
                                .arg(*instanceVariable));
 }

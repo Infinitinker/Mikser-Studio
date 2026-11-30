@@ -47,7 +47,7 @@ TEST_CASE("A build from source refuses any other value of MIKSERSTUDIO_INSTANCE"
         REQUIRE_FALSE(instance.has_value());
         CHECK(instance.error() ==
               QStringLiteral("The environment variable MIKSERSTUDIO_INSTANCE cannot be “%1”: its only value is "
-                             "“e2e”. Set it to “e2e” or remove it, then start Mikser Studio again.")
+                             "\"e2e\". Set it to \"e2e\" or remove it, then start Mikser Studio again.")
                   .arg(value));
     }
 }
