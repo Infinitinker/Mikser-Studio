@@ -1,6 +1,7 @@
 # Sets up the Python the repository's tools run with, 3.13 (CLAUDE.md and pyproject.toml's
 # requires-python), with pip's download cache unless told otherwise. MSYS2's own Python is 3.14 and
-# is never used for the tools. Used by every job of checks.yml.
+# is never used for the tools. Used by checks.yml's Lint, Windows Python checks, Linux Python checks,
+# Windows C++ checks and Licenses jobs.
 # Needs a checkout first, as every local action does, with pyproject.toml, which the cache is keyed on.
 name: Python
 description: Sets up Python 3.13, with pip's download cache unless told otherwise.
